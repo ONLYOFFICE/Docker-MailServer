@@ -45,6 +45,12 @@ server_api_install()
     echo 'export status_server_api_install="DONE"' >> ${STATUS_FILE}
 }
 
+server_api_set_setting()
+{
+    # The value goes through the environment, so '#', '@' and quotes in it reach database.yml literally
+    SETTING_NAME="$1" SETTING_VALUE="$2" perl -pi -e 'BEGIN { ($value = $ENV{SETTING_VALUE}) =~ s/\x27/\x27\x27/g } s#(\Q$ENV{SETTING_NAME}\E:).*#$1 \x27$value\x27#' /var/www/html/${SERVER_API_NAME}/config/database.yml
+}
+
 server_api_config() 
 {
     ECHO_INFO "Configure Server API."
@@ -52,10 +58,10 @@ server_api_config()
     chown -R vmail:vmail /var/www/html/${SERVER_API_NAME}/config.ru    
 
     cp -rf ${SERVER_API_CONF} /var/www/html/${SERVER_API_NAME}/config/database.yml
-    perl -pi -e "s#(database:).*#database: '${VMAIL_DB}'#" /var/www/html/${SERVER_API_NAME}/config/database.yml
-    perl -pi -e "s#(username:).*#username: '${VMAIL_DB_ADMIN_USER}'#" /var/www/html/${SERVER_API_NAME}/config/database.yml
-    perl -pi -e "s#(password:).*#password: '${VMAIL_DB_ADMIN_PASSWD}'#" /var/www/html/${SERVER_API_NAME}/config/database.yml
-    perl -pi -e "s#(host:).*#host: '${MYSQL_SERVER}'#" /var/www/html/${SERVER_API_NAME}/config/database.yml
+    server_api_set_setting database "${VMAIL_DB}"
+    server_api_set_setting username "${VMAIL_DB_ADMIN_USER}"
+    server_api_set_setting password "${VMAIL_DB_ADMIN_PASSWD}"
+    server_api_set_setting host "${MYSQL_SERVER}"
 
     ${MYSQL_CLIENT_ROOT} <<EOF
     -- Import SpamTrainer SQL template

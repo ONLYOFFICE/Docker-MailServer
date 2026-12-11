@@ -1,0 +1,35 @@
+# Patch release on top of a published image: the full Dockerfile no longer builds because the CentOS 6 mirrors are gone
+ARG BASE_IMAGE=onlyoffice/mailserver:1.6.75
+FROM ${BASE_IMAGE}
+
+ARG VERSION="1.6.76"
+ARG RELEASE_DATE="2026-12-11"
+ARG RELEASE_DATE_SIGN=""
+
+LABEL onlyoffice.mailserver.release-date="${RELEASE_DATE}" \
+      onlyoffice.mailserver.version="${VERSION}" \
+      onlyoffice.mailserver.release-date.sign="${RELEASE_DATE_SIGN}" \
+      description="Mail Server is an open-source mail server solution that allows connecting your own domain name to ONLYOFFICE collaboration platform,as well as creating and managing corporate mailboxes." \
+      maintainer="Ascensio System SIA <support@onlyoffice.com>" \
+      securitytxt="https://www.onlyoffice.com/.well-known/security.txt"
+
+# Files changed since the base image; they are applied when the container configures itself on start
+COPY iRedMail/config /usr/src/iRedMail/config
+COPY iRedMail/functions/dovecot.sh \
+     iRedMail/functions/mysql.sh \
+     iRedMail/functions/server_api.sh \
+     iRedMail/functions/spam_trainer.sh \
+     /usr/src/iRedMail/functions/
+COPY iRedMail/samples/dovecot/dovecot-share-folder.conf \
+     iRedMail/samples/dovecot/dovecot-sql.conf \
+     iRedMail/samples/dovecot/dovecot-used-quota.conf \
+     /usr/src/iRedMail/samples/dovecot/
+
+RUN dos2unix -q /usr/src/iRedMail/config \
+        /usr/src/iRedMail/functions/dovecot.sh \
+        /usr/src/iRedMail/functions/mysql.sh \
+        /usr/src/iRedMail/functions/server_api.sh \
+        /usr/src/iRedMail/functions/spam_trainer.sh \
+        /usr/src/iRedMail/samples/dovecot/dovecot-share-folder.conf \
+        /usr/src/iRedMail/samples/dovecot/dovecot-sql.conf \
+        /usr/src/iRedMail/samples/dovecot/dovecot-used-quota.conf

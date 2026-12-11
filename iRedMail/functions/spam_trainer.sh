@@ -20,6 +20,12 @@ spam_trainer_install()
 
 }
 
+spam_trainer_set_setting()
+{
+    # The value goes through the environment, so '#', '@' and quotes in it reach settings.py literally
+    SETTING_NAME="$1" SETTING_VALUE="$2" perl -pi -e 'BEGIN { ($value = $ENV{SETTING_VALUE}) =~ s/([\\\x27])/\\$1/g } s#^(\Q$ENV{SETTING_NAME}\E)\s*=.*#$1 = \x27$value\x27#' /usr/share/spamtrainer/settings.py
+}
+
 spam_trainer_config()
 {
     ECHO_INFO "Configure SpamTrainer."
@@ -36,10 +42,10 @@ spam_trainer_config()
     cp ${SPAM_TRAINER_START_SCRIPT} /etc/init.d/spamtrainer
     chmod u+x /etc/init.d/spamtrainer    
   
-    perl -pi -e "s#(DATABASE_NAME).*=(.*)#DATABASE_NAME = '${VMAIL_DB}'#" /usr/share/spamtrainer/settings.py
-    perl -pi -e "s#(DATABASE_USER).*=(.*)#DATABASE_USER = '${VMAIL_DB_ADMIN_USER}'#" /usr/share/spamtrainer/settings.py    
-    perl -pi -e "s#(DATABASE_PASSWORD).*=(.*)#DATABASE_PASSWORD = '${VMAIL_DB_ADMIN_PASSWD}'#" /usr/share/spamtrainer/settings.py
-    perl -pi -e "s#(DATABASE_HOST).*=(.*)#DATABASE_HOST = '${MYSQL_SERVER}'#" /usr/share/spamtrainer/settings.py
+    spam_trainer_set_setting DATABASE_NAME "${VMAIL_DB}"
+    spam_trainer_set_setting DATABASE_USER "${VMAIL_DB_ADMIN_USER}"
+    spam_trainer_set_setting DATABASE_PASSWORD "${VMAIL_DB_ADMIN_PASSWD}"
+    spam_trainer_set_setting DATABASE_HOST "${MYSQL_SERVER}"
 
     service_control enable 'spamtrainer' >> ${INSTALL_LOG} 2>&1
 

@@ -34,12 +34,15 @@ mysql_generate_defaults_file_root()
     fi
 
     ECHO_DEBUG "Generate temporary defaults file for MySQL client option --defaults-file: ${MYSQL_DEFAULTS_FILE_ROOT}."
+    # Quoted so that '#' is not read as a comment; only '"' is escaped, so '\' sequences unescape as in the SQL that created the user
+    local root_passwd_escaped
+    root_passwd_escaped="$(printf '%s' "${MYSQL_ROOT_PASSWD}" | sed 's/"/\\"/g')"
     cat >> ${MYSQL_DEFAULTS_FILE_ROOT} <<EOF
 [client]
 host=${MYSQL_SERVER}
 port=${MYSQL_SERVER_PORT}
 user=${MYSQL_ROOT_USER}
-password=${MYSQL_ROOT_PASSWD}
+password="${root_passwd_escaped}"
 EOF
 }
 

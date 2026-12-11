@@ -5,14 +5,14 @@ RUN yum -y update && yum -y install ca-certificates nss
 ADD iRedMail.repo /etc/yum.repos.d/iRedMail.repo
 ADD iRedMail /usr/src/iRedMail/
 
-ARG VERSION="1.6.74"
-ARG RELEASE_DATE="2020-04-02"
+ARG VERSION="1.6.76"
+ARG RELEASE_DATE="2026-12-11"
 ARG RELEASE_DATE_SIGN=""
 
 LABEL onlyoffice.mailserver.release-date="${RELEASE_DATE}" \
       onlyoffice.mailserver.version="${VERSION}" \
       onlyoffice.mailserver.release-date.sign="${RELEASE_DATE_SIGN}" \
-      description="Mail Server is an open-source mail server solution that allows connecting your own domain name to ONLYOFFICE collaboration platform,as well as creating and managing corporate mailboxes."
+      description="Mail Server is an open-source mail server solution that allows connecting your own domain name to ONLYOFFICE collaboration platform,as well as creating and managing corporate mailboxes." \
       maintainer="Ascensio System SIA <support@onlyoffice.com>" \
       securitytxt="https://www.onlyoffice.com/.well-known/security.txt"
 

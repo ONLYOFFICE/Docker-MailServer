@@ -24,6 +24,12 @@
 # Dovecot & dovecot-sieve.
 # -------------------------------------------------------
 
+dovecot_set_password()
+{
+    # Usage: dovecot_set_password <placeholder> <password> <file>; the samples quote the connect value, so '#' is kept and '\' and '"' are escaped for the Dovecot config parser
+    PLACEHOLDER="$1" PASSWORD_VALUE="$2" perl -pi -e 'BEGIN { ($value = $ENV{PASSWORD_VALUE}) =~ s/(["\\])/\\$1/g } s#\Q$ENV{PLACEHOLDER}\E#$value#' "$3"
+}
+
 dovecot_config()
 {
     ECHO_INFO "Configure Dovecot (pop3/imap/managesieve server)."
@@ -150,7 +156,7 @@ dovecot_config()
     perl -pi -e 's#PH_SQL_SERVER#$ENV{SQL_SERVER}#' ${DOVECOT_MYSQL_CONF}
     perl -pi -e 's#PH_VMAIL_DB#$ENV{VMAIL_DB}#' ${DOVECOT_MYSQL_CONF}
     perl -pi -e 's#PH_VMAIL_DB_BIND_USER#$ENV{VMAIL_DB_ADMIN_USER}#' ${DOVECOT_MYSQL_CONF}
-    perl -pi -e 's#PH_VMAIL_DB_BIND_PASSWD#$ENV{VMAIL_DB_ADMIN_PASSWD}#' ${DOVECOT_MYSQL_CONF}
+    dovecot_set_password PH_VMAIL_DB_BIND_PASSWD "${VMAIL_DB_ADMIN_PASSWD}" ${DOVECOT_MYSQL_CONF}
 
     # Set file permission.
     chmod 0550 ${DOVECOT_MYSQL_CONF}   
@@ -169,7 +175,7 @@ dovecot_config()
     perl -pi -e 's#PH_SQL_SERVER#$ENV{SQL_SERVER}#' ${DOVECOT_REALTIME_QUOTA_CONF}
     perl -pi -e 's#PH_REALTIME_QUOTA_DB_NAME#$ENV{realtime_quota_db_name}#' ${DOVECOT_REALTIME_QUOTA_CONF}
     perl -pi -e 's#PH_REALTIME_QUOTA_DB_USER#$ENV{realtime_quota_db_user}#' ${DOVECOT_REALTIME_QUOTA_CONF}
-    perl -pi -e 's#PH_REALTIME_QUOTA_DB_PASSWORD#$ENV{realtime_quota_db_passwd}#' ${DOVECOT_REALTIME_QUOTA_CONF}
+    dovecot_set_password PH_REALTIME_QUOTA_DB_PASSWORD "${realtime_quota_db_passwd}" ${DOVECOT_REALTIME_QUOTA_CONF}
     perl -pi -e 's#PH_DOVECOT_REALTIME_QUOTA_TABLE#$ENV{DOVECOT_REALTIME_QUOTA_TABLE}#' ${DOVECOT_REALTIME_QUOTA_CONF}
 
     # IMAP shared folder
@@ -193,7 +199,7 @@ dovecot_config()
     perl -pi -e 's#PH_SQL_SERVER#$ENV{SQL_SERVER}#' ${DOVECOT_SHARE_FOLDER_CONF}
     perl -pi -e 's#PH_DOVECOT_SHARE_FOLDER_DB_NAME#$ENV{share_folder_db_name}#' ${DOVECOT_SHARE_FOLDER_CONF}
     perl -pi -e 's#PH_DOVECOT_SHARE_FOLDER_DB_USER#$ENV{share_folder_db_user}#' ${DOVECOT_SHARE_FOLDER_CONF}
-    perl -pi -e 's#PH_DOVECOT_SHARE_FOLDER_DB_PASSWORD#$ENV{share_folder_db_passwd}#' ${DOVECOT_SHARE_FOLDER_CONF}
+    dovecot_set_password PH_DOVECOT_SHARE_FOLDER_DB_PASSWORD "${share_folder_db_passwd}" ${DOVECOT_SHARE_FOLDER_CONF}
     perl -pi -e 's#PH_DOVECOT_SHARE_FOLDER_DB_TABLE#$ENV{DOVECOT_SHARE_FOLDER_DB_TABLE}#' ${DOVECOT_SHARE_FOLDER_CONF}
     perl -pi -e 's#PH_DOVECOT_SHARE_FOLDER_ANYONE_DB_TABLE#$ENV{DOVECOT_SHARE_FOLDER_ANYONE_DB_TABLE}#' ${DOVECOT_SHARE_FOLDER_CONF}
 
